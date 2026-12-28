@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 # netblock for an always-on Linux box / Raspberry Pi / NAS (see docker-compose.yml).
 # Build:  docker build -t netblock .
-FROM python:3.12-slim
+FROM python:3.15-slim
 
 LABEL org.opencontainers.image.title="netblock" \
       org.opencontainers.image.description="Network-wide ad blocker: DNS filter + filtering proxy"
