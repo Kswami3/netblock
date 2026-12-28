@@ -426,7 +426,7 @@ The features below were re-implemented from documented behavior. Lists are downl
 * **Docker / Raspberry Pi** - `docker compose up -d` (DNS) and `docker compose --profile proxy up -d` (+ proxy); use
   `network_mode: host` on Linux so per-device rules see real client addresses. The image runs as a non-root user from `requirements.lock`;
   everything the service writes, including your allow / block lists, is in the `netblock-data` volume that both containers share.
-  Container logs (`docker logs`) are rotated: at most 3 files of 10 MB per service. The image is built on Python 3.12.
+  Container logs (`docker logs`) are rotated: at most 3 files of 10 MB per service. The image is built on Python 3.15. CI builds the image and checks imports as its non-root user with networking disabled.
   Details and caveats are in the header of `docker-compose.yml`. Docker Desktop on Windows/macOS has no real host networking - use the native install there.
 * See `SECURITY.md` for the trust model of the TLS-intercepting proxy and a hardening checklist.
 
