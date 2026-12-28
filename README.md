@@ -480,6 +480,14 @@ Some tests use the network (live upstream DNS); set `NETBLOCK_ONLINE=0` to skip 
 data, logs or allow / block lists and needs no downloaded lists. Development needs Python 3.12+ (the same floor as the install).
 The dependency audit requires network access. CI requires lint, the offline suite and `pip-audit --strict` with no exclusions. A missing tool or an unavailable audit service fails CI. Local-only `NETBLOCK_SKIP_AUDIT=1` skips the audit when disconnected and gives an incomplete check. See [dependency review](SECURITY.md#dependency-review) for upstream limitations.
 
+### Built-in DNS list checks
+
+On pull requests and pushes to `main`, [NetBlock Validator](https://github.com/Kswami3/netblock-validator) checks the four
+categories in [builtin.py](netblock/builtin.py) together. CI compares the proposed domains with the pull request base or
+the commit before the push. Strict mode rejects warnings such as duplicate entries. The check also fails if the list shrinks
+by more than 10% or loses more than 10% of the previous domains, even if new entries replace them.
+This check uses committed data only. It leaves downloaded lists, user settings and the running DNS service untouched.
+
 ## Layout
 ```
 Launch-Netblock.cmd          turnkey Windows launcher (auto-runs setup.ps1 on first launch, then opens the Control Panel)
