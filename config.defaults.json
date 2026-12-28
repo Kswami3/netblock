@@ -1,0 +1,300 @@
+{
+  "dns": {
+    "listen": "0.0.0.0",
+    "port": 53,
+    "rebind_seconds": 15,
+    "follow_addresses": true,
+    "upstream": [
+      "1.1.1.1",
+      "9.9.9.9"
+    ],
+    "upstream_mode": "parallel",
+    "cache": true,
+    "optimistic_cache": true,
+    "stale_seconds": 3600,
+    "update_hours": 24,
+    "block_doh_canary": true,
+    "block_mode": "null_ip",
+    "blocked_ttl": 10,
+    "allowed_networks": [
+      "127.0.0.0/8",
+      "10.0.0.0/8",
+      "172.16.0.0/12",
+      "192.168.0.0/16",
+      "169.254.0.0/16",
+      "::1/128",
+      "fc00::/7",
+      "fe80::/10"
+    ],
+    "ratelimit_qps": 300,
+    "query_log": true,
+    "listen6": "",
+    "local_forward": {
+      "domains": [],
+      "server": ""
+    }
+  },
+  "dashboard": {
+    "enabled": true,
+    "host": "127.0.0.1",
+    "port": 3000,
+    "token": "",
+    "allowed_hosts": []
+  },
+  "blocked_services": [],
+  "safe_search": false,
+  "clients": [],
+  "safety": {
+    "max_list_mb": 64,
+    "min_entries": 50,
+    "shrink_ratio": 0.5,
+    "allow_http": false,
+    "popular_url": "",
+    "popular_top": 10000,
+    "popular_min_lists": 2,
+    "download_timeout_s": 120
+  },
+  "detection": {
+    "enabled": true,
+    "lookalike": "block",
+    "mixed_script": "log",
+    "dga": "log",
+    "tunnel": "log",
+    "typosquat": "off",
+    "cname_cloak": "log"
+  },
+  "events": {
+    "enabled": true,
+    "keep_days": 30,
+    "max_events": 5000,
+    "store_domains": true
+  },
+  "report": {
+    "weekly": false,
+    "keep": 12,
+    "keep_days": 90
+  },
+  "ai": {
+    "enabled": false,
+    "provider": "ollama",
+    "base_url": "",
+    "model": "",
+    "timeout": 30,
+    "max_input_chars": 4000,
+    "allow_remote": false
+  },
+  "categories": {
+    "ads": {
+      "enabled": true,
+      "sources": [
+        "https://raw.githubusercontent.com/StevenBlack/hosts/master/hosts",
+        "https://adguardteam.github.io/AdGuardSDNSFilter/Filters/filter.txt",
+        "https://adaway.org/hosts.txt",
+        "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/popupads-onlydomains.txt"
+      ]
+    },
+    "regional_ads": {
+      "enabled": true,
+      "sources": [
+        "https://raw.githubusercontent.com/Johnshall/Shadowrocket-ADBlock-Rules-Forever/release/sr_ad_only.conf"
+      ]
+    },
+    "trackers": {
+      "enabled": true,
+      "sources": [
+        "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/pro.plus-onlydomains.txt",
+        "https://v.firebog.net/hosts/Easyprivacy.txt"
+      ]
+    },
+    "threats": {
+      "enabled": true,
+      "sources": [
+        "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/tif-onlydomains.txt"
+      ]
+    },
+    "doh_bypass": {
+      "enabled": true,
+      "sources": [
+        "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/doh-onlydomains.txt"
+      ]
+    },
+    "adult": {
+      "enabled": true,
+      "client_only": true,
+      "sources": [
+        "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/nsfw-onlydomains.txt"
+      ]
+    },
+    "nrd": {
+      "enabled": false,
+      "client_only": true,
+      "sources": [
+        "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/nrd7-onlydomains.txt"
+      ]
+    },
+    "social_tracking": {
+      "enabled": true,
+      "sources": []
+    },
+    "push_notifications": {
+      "enabled": true,
+      "sources": []
+    },
+    "cookie_consent": {
+      "enabled": true,
+      "sources": []
+    }
+  },
+  "filters": {
+    "enabled": true,
+    "update_hours": 24,
+    "custom_rules": [],
+    "allow_scriptlets": false,
+    "lists": {
+      "easylist": {
+        "enabled": true,
+        "url": "https://easylist.to/easylist/easylist.txt"
+      },
+      "easyprivacy": {
+        "enabled": true,
+        "url": "https://easylist.to/easylist/easyprivacy.txt"
+      },
+      "ublock-filters": {
+        "enabled": true,
+        "url": "https://ublockorigin.github.io/uAssets/filters/filters.txt"
+      },
+      "ublock-privacy": {
+        "enabled": true,
+        "url": "https://ublockorigin.github.io/uAssets/filters/privacy.txt"
+      },
+      "ublock-badware": {
+        "enabled": true,
+        "url": "https://ublockorigin.github.io/uAssets/filters/badware.txt"
+      },
+      "ublock-quick-fixes": {
+        "enabled": true,
+        "url": "https://ublockorigin.github.io/uAssets/filters/quick-fixes.txt"
+      },
+      "ublock-unbreak": {
+        "enabled": true,
+        "url": "https://ublockorigin.github.io/uAssets/filters/unbreak.txt"
+      },
+      "ublock-annoyances-cookies": {
+        "enabled": true,
+        "url": "https://ublockorigin.github.io/uAssets/filters/annoyances-cookies.txt"
+      },
+      "ublock-annoyances-others": {
+        "enabled": true,
+        "url": "https://ublockorigin.github.io/uAssets/filters/annoyances-others.txt"
+      },
+      "adguard-base": {
+        "enabled": true,
+        "url": "https://filters.adtidy.org/extension/ublock/filters/2.txt"
+      },
+      "adguard-mobile": {
+        "enabled": true,
+        "url": "https://filters.adtidy.org/extension/ublock/filters/11.txt"
+      },
+      "adguard-annoyances": {
+        "enabled": true,
+        "url": "https://filters.adtidy.org/extension/ublock/filters/14.txt"
+      },
+      "fanboy-annoyance": {
+        "enabled": true,
+        "url": "https://secure.fanboy.co.nz/fanboy-annoyance.txt"
+      },
+      "fanboy-cookiemonster": {
+        "enabled": true,
+        "url": "https://secure.fanboy.co.nz/fanboy-cookiemonster.txt"
+      },
+      "fanboy-social": {
+        "enabled": true,
+        "url": "https://secure.fanboy.co.nz/fanboy-social.txt"
+      },
+      "peter-lowe": {
+        "enabled": true,
+        "url": "https://pgl.yoyo.org/adservers/serverlist.php?hostformat=adblockplus&showintro=0&mimetype=plaintext"
+      }
+    },
+    "resources_url": "https://raw.githubusercontent.com/brave/adblock-resources/master/dist/resources.json"
+  },
+  "pac": {
+    "enabled": true,
+    "host": "127.0.0.1",
+    "port": 8081,
+    "advertise_host": "",
+    "fail_open": true
+  },
+  "proxy": {
+    "listen_host": "127.0.0.1",
+    "listen_port": 8080,
+    "strip_csp": false,
+    "allow_local_destinations": false,
+    "block_doh": true,
+    "youtube_ads": true,
+    "bypass_hosts": [
+      "paypal.com",
+      "stripe.com",
+      "apple.com",
+      "icloud.com",
+      "microsoft.com",
+      "live.com",
+      "microsoftonline.com",
+      "windowsupdate.com",
+      "gov",
+      "bank",
+      "gov.uk",
+      "gov.au",
+      "gov.in",
+      "nic.in",
+      "gob.mx",
+      "go.jp",
+      "tailscale.com",
+      "tailscale.io",
+      "github.com"
+    ]
+  },
+  "cosmetic": {
+    "cookie_consent": true,
+    "auto_reject_cookies": false,
+    "basic_distraction": true,
+    "enhanced_distraction": true,
+    "hide_ai_summaries": true,
+    "google_web_only": true,
+    "block_push_prompts": true,
+    "popup_guard": true,
+    "popup_strict": false,
+    "popup_allow_hosts": [],
+    "block_social_tracking": true,
+    "extra_css": "",
+    "extra_ai_selectors": [],
+    "skip_hosts": [
+      "youtube.com",
+      "twitch.tv",
+      "netflix.com",
+      "vimeo.com",
+      "tiktok.com",
+      "primevideo.com",
+      "disneyplus.com",
+      "hulu.com",
+      "spotify.com",
+      "zoom.us",
+      "meet.google.com",
+      "teams.microsoft.com",
+      "github.com",
+      "figma.com"
+    ],
+    "push_allow_hosts": [
+      "web.whatsapp.com",
+      "mail.google.com",
+      "calendar.google.com",
+      "outlook.office.com",
+      "outlook.live.com",
+      "app.slack.com",
+      "discord.com",
+      "web.telegram.org",
+      "messenger.com",
+      "teams.microsoft.com"
+    ]
+  }
+}

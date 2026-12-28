@@ -1,0 +1,4 @@
+dnslib>=0.9.23
+mitmproxy>=12.3.2
+tornado>=6.6.1
+adblock>=0.6

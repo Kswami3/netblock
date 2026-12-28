@@ -1,0 +1,55 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "netblock"
+dynamic = ["version"]
+description = "Network-wide ad blocker: filtering DNS server + page-level filtering proxy"
+readme = "README.md"
+# mitmproxy 12 (pinned in requirements.lock) needs Python >= 3.12; keep this floor in step with the lock file.
+requires-python = ">=3.12"
+license = { text = "MIT" }
+dependencies = [
+    "dnslib>=0.9.23",
+    "mitmproxy>=12.3.2",
+    "tornado>=6.6.1",
+    "adblock>=0.6",
+]
+classifiers = [
+    "Environment :: Console",
+    "Intended Audience :: End Users/Desktop",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Internet :: Name Service (DNS)",
+    "Topic :: Internet :: Proxy Servers",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6", "pip-audit>=2.7", "pyyaml"]
+gui = ["pystray>=0.19", "Pillow>=10"]
+
+[project.scripts]
+netblock = "netblock.cli:main"
+
+# Flat layout: the single `netblock` package next to tests/ and the PowerShell scripts.
+[tool.setuptools]
+license-files = ["LICENSE"]
+
+[tool.setuptools.dynamic]
+version = { attr = "netblock.__version__" }
+
+[tool.setuptools.packages.find]
+include = ["netblock*"]
+
+[tool.ruff]
+line-length = 130
+target-version = "py312"
+
+[tool.ruff.lint]
+# The CI gate (scripts/check.*) uses this selection: syntax errors plus all pyflakes rules (unused names, undefined names).
+select = ["E9", "F"]

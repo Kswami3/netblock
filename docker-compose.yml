@@ -1,0 +1,64 @@
+# netblock on a Linux host / Raspberry Pi:   docker compose up -d          (DNS filter)
+#                                            docker compose --profile proxy up -d   (+ filtering proxy)
+#
+# network_mode: host is STRONGLY recommended on Linux/Pi. With the default bridge network the server sees
+# every request coming from the Docker gateway address, so per-device rules, schedules and the query log
+# cannot tell your devices apart. (Docker Desktop on Windows/macOS has no real host networking: use the
+# native install there instead.) With host networking the dashboard is on http://localhost:3000 of the
+# Docker host; to reach it from another machine set dashboard.host + dashboard.token in config.json.
+#
+# Optional bind mount (create the file first, otherwise Docker creates a directory with that name):
+#   - ./config.json:/app/config.json:ro
+#
+# USER FILES: allowlist.txt / custom_blocklist.txt / rewrites.txt / custom_filters.txt live in /app/data/user, i.e.
+# INSIDE the `netblock-data` volume. They survive re-creating the containers, and because both services mount the
+# same volume the PROXY sees the allow-list that the dashboard (DNS container) writes. Edit them with the dashboard,
+# or:  docker compose exec dns sh -c 'vi /app/data/user/allowlist.txt'   (a reload happens on the next dashboard click
+# or restart). Do not bind-mount single files over them: the dashboard saves with temp-file + rename, which fails with
+# "Device or resource busy" on a single-file mount. To seed them from the host, copy into the volume instead:
+#   docker compose cp ./allowlist.txt dns:/app/data/user/allowlist.txt
+x-netblock: &netblock
+  image: netblock:latest
+  build: .
+  restart: unless-stopped
+  network_mode: host            # Linux only. Remove it (and add `ports:` below) for a bridge setup.
+  cap_drop: [ALL]
+  cap_add: [NET_BIND_SERVICE]   # bind port 53 as a non-root user (file capability set in the Dockerfile)
+  # Do NOT add `no-new-privileges:true`: it disables the file capability that lets the non-root user bind port 53.
+  environment:
+    HOME: /tmp
+    PYTHONDONTWRITEBYTECODE: "1"
+    PYTHONUNBUFFERED: "1"
+  tmpfs: [/tmp]
+  # Container stdout/stderr (what `docker logs` shows) is kept in a rotating file per service: 3 x 10 MB at most, so a chatty
+  # service can never fill the disk of a Pi / NAS.
+  logging:
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "3"
+  volumes:
+    - netblock-data:/app/data
+    - netblock-logs:/app/logs
+
+services:
+  dns:
+    <<: *netblock
+    container_name: netblock-dns
+    # Bridge-mode alternative to network_mode: host:
+    # ports: ["53:53/udp", "53:53/tcp", "8081:8081"]
+
+  proxy:                        # page-level filtering (cookie banners, pop-ups, YouTube ...)
+    <<: *netblock
+    container_name: netblock-proxy
+    profiles: ["proxy"]
+    command: ["python", "-m", "netblock", "run", "proxy"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('127.0.0.1', 8080), 3)"]
+      interval: 60s
+      timeout: 5s
+      start_period: 120s
+
+volumes:
+  netblock-data:
+  netblock-logs:

@@ -1,0 +1,62 @@
+# environment / generated
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# runtime state - NEVER commit (holds the mitmproxy CA private key, query history, downloaded lists)
+data/
+logs/
+
+# per-user state and overrides (the text files now live in data/user/, ignored together with data/; the legacy
+# root-level names stay ignored so an old checkout never commits them)
+config.json
+allowlist.txt
+custom_blocklist.txt
+custom_filters.txt
+rewrites.txt
+.env
+
+# runtime lock files created by fsutil.file_lock
+allowlist.txt.lock
+custom_blocklist.txt.lock
+*.txt.lock
+*.json.lock
+
+# PyInstaller build artifacts (build_gui.ps1)
+dist/
+build/
+*.spec
+!netblock_gui.spec
+venv-gui/
+config.json.bak
+
+# Developer state, diagnostics and private material
+.idea/
+.vscode/
+*.egg-info/
+.venv*/
+.env.*
+*.bak
+*.pem
+*.crt
+*.cer
+*.key
+*.pfx
+*.p12
+*.log
+*.jsonl
+*.sqlite*
+*.db
+*.har
+*.pcap*
+*.mitm
+*.dmp
+*.zip
+*.tar.gz
+config.local*.json
+config.json.*
+reports/
+.coverage
+htmlcov/

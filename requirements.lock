@@ -1,0 +1,6 @@
+# Pinned runtime requirements for Python 3.12+. pip resolves additional
+# transitive dependencies. Audit the resolved set with scripts/check.sh or .ps1.
+adblock==0.6.0
+dnslib==0.9.26
+mitmproxy==12.3.2
+tornado==6.6.1

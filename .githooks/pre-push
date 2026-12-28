@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Enable once per clone:  git config core.hooksPath .githooks
+# Runs the same gate as CI before every push (skip in an emergency with: git push --no-verify).
+echo "pre-push: running scripts/check.sh (set NETBLOCK_SKIP_AUDIT=1 to skip the dependency audit when offline)"
+exec "$(git rev-parse --show-toplevel)/scripts/check.sh"
