@@ -1,21 +1,36 @@
 # NetBlock
 
-Filter DNS requests on a trusted home network. An optional proxy can filter individual page elements on devices you control.
+[![NetBlock checks](https://github.com/Kswami3/netblock/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/Kswami3/netblock/actions/workflows/checks.yml)
+[![Python 3.12 or newer](https://img.shields.io/badge/Python-3.12%2B-306998)](pyproject.toml)
+[![MIT license](https://img.shields.io/badge/license-MIT-257354)](LICENSE)
 
-[Setup](#try-dns-on-one-computer) · [Security and privacy](SECURITY.md) · [Contributing](CONTRIBUTING.md) · [Dependency licenses](THIRD-PARTY-NOTICES.md)
+**NetBlock is a self-hosted DNS ad blocker for trusted home networks.** Filter requests to advertising, tracking and malware domains, see why a request was blocked in the local dashboard, and set rules for individual devices. Run it with Python, the Windows control panel or Docker on Linux.
 
-> **Before starting** · DNS listens on all IPv4 interfaces by default, restricted to configured client networks. The dashboard, PAC server and regular HTTP proxy default to localhost. Start on a trusted network and test a single device before changing DHCP. Keep an original copy of your DNS settings for recovery.
+[Try DNS locally](#try-dns-on-one-computer) · [Windows control panel](#windows-control-panel) · [Linux and Docker](#linux-and-docker) · [Security and privacy](SECURITY.md) · [Contribute](CONTRIBUTING.md)
 
-| Layer | What it is | Needs on each device | Blocks |
-|---|---|---|---|
-| **1. DNS filter** (`run_dns.ps1`) | Local DNS server; ad / tracker / malware domains answer `0.0.0.0` | DNS server setting on the device or router | Domains from the enabled lists, including ads, trackers, social-tracking pixels, push-notification services, cookie-consent scripts, malware & phishing, DoH bypass hosts |
-| **2. Filtering proxy** (`run_proxy.ps1`) | mitmproxy add-on with a real filter-list engine (Brave's adblock-rust) | a proxy setting **or** a WireGuard profile, plus trusting the CA | ads by full URL (EasyList, EasyPrivacy, uBlock, AdGuard, annoyance lists), element hiding, cookie banners, pop-ups, floating videos, AI search summaries, push prompts, YouTube web ad data |
+If you maintain a hosts file or DNS blocklist, [NetBlock Validator](https://github.com/Kswami3/netblock-validator) checks updates offline. [Try a list in your browser](https://kswami3.github.io/netblock-validator/#demo) without starting a DNS server.
 
-DNS cannot see inside HTTPS pages, so anything *drawn by the page itself* needs layer 2.
+> **Start with one computer.** The trial below binds DNS to localhost. Regular service defaults listen on all IPv4 interfaces, restricted to configured client networks. The dashboard, PAC server and regular HTTP proxy default to localhost. Test on a trusted network before changing DHCP. Save your original DNS settings for recovery.
+
+## Choose a filtering mode
+
+| Mode | What it can filter | Device setup |
+|---|---|---|
+| Layer 1 · DNS filter (`run_dns.ps1`) | Domains on enabled lists, including tracking pixels, push services, phishing and malware sites | For everyday use, set DNS on the device or router. No certificate required. |
+| Layer 2 · Optional page filter (`run_proxy.ps1`) | URLs and page elements, including ads, banners and pop-ups, through mitmproxy and adblock-rust | Proxy settings or a WireGuard profile. HTTPS inspection also requires trusting the local certificate authority. |
+
+DNS cannot distinguish an ad from a video served by the same host. Read the [limitations](#honest-limitations) and [proxy trust model](SECURITY.md#trust-model---read-before-enabling-the-proxy) before enabling HTTPS inspection.
 
 ## Try DNS on one computer
 
-Use a fresh checkout in its own directory with Python 3.12 or newer. Never point an evaluation copy at an existing installation or its `NETBLOCK_HOME`. The commands below create a virtual environment and download dependencies. The first DNS run also downloads public filter lists. They do not change your system DNS, install a trusted certificate or register startup tasks.
+Use Python 3.12 or newer and a fresh checkout in its own directory. Use a clean terminal without any `NETBLOCK_*` overrides from an existing installation. Keep the trial's `NETBLOCK_HOME`, settings and data separate.
+
+```sh
+git clone https://github.com/Kswami3/netblock.git
+cd netblock
+```
+
+Choose the commands for your system. They create a virtual environment and download dependencies. The first DNS run also downloads public filter lists. These commands leave system DNS, trusted certificates and startup tasks unchanged.
 
 **Windows PowerShell**
 
@@ -33,14 +48,19 @@ python3 -m venv .venv
 .venv/bin/python -m netblock run dns --listen 127.0.0.1 --port 5353
 ```
 
-In a second terminal, try `nslookup -port=5353 example.org 127.0.0.1` on Windows or `dig @127.0.0.1 -p 5353 example.org` on Linux or macOS. Use an unused local port if 5353 is taken. The default dashboard is at `http://127.0.0.1:3000`. Press Ctrl+C to stop. Keep your existing router configuration during this trial.
+In a second terminal, query the trial resolver directly.
+
+- Windows — `nslookup -port=5353 example.org 127.0.0.1`
+- Linux or macOS — `dig @127.0.0.1 -p 5353 example.org`
+
+With internet access and the default query log enabled, look for `example.org` in the local dashboard at `http://127.0.0.1:3000`. If port 5353 is busy, choose an unused local port in both commands. Press Ctrl+C in the server terminal to stop. Keep your existing router configuration during this trial.
 
 ### Data and consent
 
 - Queries for allowed names go to the configured upstream resolvers. Defaults use ordinary DNS. The service keeps recent queries in memory, can record domains in security events, and maintains a device inventory. Review [data retention and controls](SECURITY.md#privacy-and-retention) before adding other users.
 - DNS filtering works without trusting a certificate. Only use HTTPS filtering with informed consent on devices you administer. Read [the proxy limitations](SECURITY.md#trust-model---read-before-enabling-the-proxy) first.
 - Automatic cookie rejection, automatic weekly reports and AI are off by default. Review the [dependency notice](SECURITY.md#dependency-review) before using the optional proxy.
-- For a standalone offline check of list revisions, see [NetBlock Validator](https://github.com/Kswami3/netblock-validator). It is a separate project.
+- NetBlock code uses the [MIT license](LICENSE). Review the [third-party notices](THIRD-PARTY-NOTICES.md) for dependencies and filter lists.
 
 ### Windows control panel
 
@@ -469,15 +489,19 @@ The features below were re-implemented from documented behavior. Lists are downl
 | **The PC connects to a new Wi-Fi / gets a new IP** | the DNS listener detects the change within `dns.rebind_seconds` (default 15 s) and starts listening on the new address automatically (see *Which addresses it listens on*). Devices pointing at the **old** IP lose DNS until they are updated | give the PC a DHCP reservation so its IP never changes; or check `data\run\status.json` → `dns.listen` for the current addresses and update your router's DHCP DNS option; `netblock status` shows the live list |
 
 ## Tests and the dev gate
+
+First contribution? [Run the focused checks](CONTRIBUTING.md#start-with-a-small-change) for built-in DNS lists or default settings without starting any service. For a reproducible problem, [open an issue](https://github.com/Kswami3/netblock/issues/new) with synthetic data. Please use [private reporting](SECURITY.md#reporting) for security concerns.
+
+Use a clean environment. [Test isolation](tests/_isolate.py) assigns temporary directories when `NETBLOCK_HOME` and `NETBLOCK_USER_DIR` are unset. Existing overrides can point to live data. Keep production settings out of the test shell. Python 3.12+ is required.
+
 ```powershell
+$env:NETBLOCK_ONLINE = '0'                                         # skip live upstream DNS tests
 scripts\check.ps1                                                    # the whole gate: lint (ruff: syntax errors + pyflakes), the unit tests (offline), pip-audit on requirements.lock
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v          # full offline unit test suite: parsing, safety, downloads, DNS, clients, services, PAC, dashboard, proxy, TLS policy, config, CLI, GUI, install scripts
 .\.venv\Scripts\python.exe tests\browser_check.py                    # headless Chrome: heuristics hide popups, keep nav/content
 .\.venv\Scripts\python.exe tests\browser_popups.py [--strict]        # optional (needs playwright + Chrome/Edge): local-only real-browser matrix for the pop-up guard
 ```
-Some tests use the network (live upstream DNS); set `NETBLOCK_ONLINE=0` to skip them (`scripts\check.ps1` does). The suite is hermetic:
-`NETBLOCK_HOME` and `NETBLOCK_USER_DIR` point at temporary folders (`tests/_isolate.py`), so it never reads, moves or changes your real
-data, logs or allow / block lists and needs no downloaded lists. Development needs Python 3.12+ (the same floor as the install).
+The full dependency audit needs internet access. The offline unit tests can open temporary local listeners and need no downloaded blocklists.
 The dependency audit requires network access. CI requires lint, the offline suite and `pip-audit --strict` with no exclusions. A missing tool or an unavailable audit service fails CI. Local-only `NETBLOCK_SKIP_AUDIT=1` skips the audit when disconnected and gives an incomplete check. See [dependency review](SECURITY.md#dependency-review) for upstream limitations.
 
 ### Built-in DNS list checks
