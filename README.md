@@ -506,7 +506,7 @@ The dependency audit requires network access. CI requires lint, the offline suit
 
 ### Built-in DNS list checks
 
-On pull requests and pushes to `main`, [NetBlock Validator 0.2.0](https://github.com/Kswami3/netblock-validator/releases/tag/v0.2.0) checks the four
+On pull requests and pushes to `main`, [NetBlock Validator 0.2.1](https://github.com/Kswami3/netblock-validator/releases/tag/v0.2.1) checks the four
 categories in [builtin.py](netblock/builtin.py) together. CI compares the proposed domains with the pull request base or
 the commit before the push. Reports distinguish new, existing and resolved duplicate copies. Strict mode still rejects warnings in either list. The check also fails if the list shrinks
 by more than 10% or loses more than 10% of the previous domains, even if new entries replace them.
