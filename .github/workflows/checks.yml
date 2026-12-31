@@ -25,7 +25,7 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: python -I -S -B scripts/export_builtin.py "$BASE_SHA"
       - name: Check domains, duplicates and lost coverage
-        uses: Kswami3/netblock-validator@0603d5a6d0647537f435e564c9225660fa3f85c3 # v0.1.0
+        uses: Kswami3/netblock-validator@010e134ad50442eeca423e77a904d225921e7393 # v0.2.0
         with:
           candidate: .builtin-check/candidate.txt
           baseline: .builtin-check/baseline.txt
