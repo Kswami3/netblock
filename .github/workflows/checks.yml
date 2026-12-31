@@ -68,3 +68,31 @@ jobs:
           NETBLOCK_CI: "1"
           NETBLOCK_ONLINE: "0"
         run: bash scripts/check.sh
+
+  docker:
+    name: Docker build and offline imports
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build the production image
+        run: docker build --pull --tag netblock:ci .
+      - name: Verify Python, image user and runtime dependencies
+        shell: bash
+        run: |
+          docker run --rm --network none --no-healthcheck netblock:ci python -m pip check
+          docker run --rm -i --network none --no-healthcheck netblock:ci python -B - <<'PY'
+          import os
+          import sys
+
+          assert sys.version_info[:2] == (3, 15), sys.version
+          assert os.geteuid() == 10001, os.geteuid()
+          import adblock
+          import dnslib
+          from mitmproxy.tools import dump
+          from netblock import dns_server, proxy_addon
+
+          print("Non-root image imports passed on", sys.version)
+          PY

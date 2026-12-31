@@ -149,7 +149,7 @@ class Docker(unittest.TestCase):
     def test_dockerfile(self):
         self.assertTrue(self.df.startswith("# syntax=docker/dockerfile:1"))
         self.assertEqual(self.ins[0][0], "FROM")
-        self.assertIn("FROM python:3.12-slim", self.df)
+        self.assertEqual(self.ins[0], ("FROM", "python:3.15-slim"))
         self.assertIn("pip install --no-cache-dir -r requirements.lock", self.df)
         hc = [a for n, a in self.ins if n == "HEALTHCHECK"]
         self.assertEqual(len(hc), 1)
